@@ -115,6 +115,7 @@ The endpoint previews a bill without creating financial records. Persistent bill
 
 
 ### 2.2 Concurrent Payment Processing
+![concurrent payment](concurrency_and_duplicate_prevention.svg)
 
 **Technology:** Go, PostgreSQL, pgx and shopspring/decimal.
 
