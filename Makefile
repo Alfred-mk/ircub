@@ -81,3 +81,16 @@ db-seed:
 
 test-reports:
 	./scripts/test-reports.sh
+
+.PHONY: test-payments test-integration
+
+test-payments:
+	cd backend && go test -race -v ./internal/payments/...
+
+test-integration:
+	@test -n "$$TEST_DATABASE_URL" || \
+		(echo "TEST_DATABASE_URL is required"; exit 1)
+	cd backend && go test -race -v ./... \
+		-run TestIntegration \
+		-count=1 \
+		-timeout=120s

@@ -112,3 +112,59 @@ Tests can be executed using:
 **Current scope:**
 
 The endpoint previews a bill without creating financial records. Persistent bill generation, account-specific meter history, billing-cycle execution, arrears handling and abnormal consumption detection will be implemented in the POC water utility billing module.
+
+
+### 2.2 Concurrent Payment Processing
+
+**Technology:** Go, PostgreSQL, pgx and shopspring/decimal.
+
+**Implementation files:**
+
+- `backend/internal/payments/models.go`
+- `backend/internal/payments/errors.go`
+- `backend/internal/payments/validator.go`
+- `backend/internal/payments/repository.go`
+- `backend/internal/payments/service.go`
+- `backend/internal/payments/validator_test.go`
+- `backend/internal/payments/service_test.go`
+- `backend/internal/payments/repository_test.go`
+- `backend/migrations/000005_payment_integrity.up.sql`
+
+The payment processing service implements a bounded Go worker pool using goroutines, channels and sync.WaitGroup. A shared semaphore limits concurrent payment transactions across batches processed by the same service instance.
+
+Each payment undergoes structural validation, payer and assessment validation, revenue-type validation, currency normalization and outstanding balance verification.
+
+Successful payments are persisted within PostgreSQL transactions. Assessment-level row locking prevents concurrent transactions from accepting payments against the same stale outstanding balance.
+
+Database-level uniqueness on provider and external reference prevents duplicate payment insertion across concurrent workers and application instances.
+
+Repeated identical transactions are classified as duplicates. References reused with different transaction details are rejected as reference conflicts.
+
+Invalid payments are recorded in a dedicated payment rejection table. Infrastructure failures are distinguished from business rejections and can be retried using the original external reference.
+
+The worker pool preserves input ordering in batch results and supports context cancellation.
+
+**Assumptions:**
+
+- Payment references are unique within each payment provider.
+- Payments must reference an existing assessment.
+- Overpayments are rejected rather than credited to an unapplied balance.
+- Payments settle in the configured assessment/reporting currency.
+- Payments are allocated to principal before penalties.
+- Monetary amounts use exact decimal arithmetic.
+- Foreign exchange rates must originate from trusted backend integrations.
+- Concurrent payments against the same assessment are serialized using database row locks.
+
+**Testing:**
+
+Unit tests cover input validation, duplicate processing, bounded concurrency, context cancellation and result ordering.
+
+PostgreSQL integration tests verify concurrent duplicate prevention, overpayment prevention, partial payment settlement and conflicting external references.
+
+The integration tests use an isolated test database.
+
+**Current scope:**
+
+The service processes trusted payment inputs. Authentication, provider-specific HMAC verification, HTTP bulk payment ingestion and external exchange rate integration will be introduced in subsequent modules.
+
+The initial concurrency limits are development defaults. Production capacity will be evaluated through load testing against the assessment's target of 5,000 payments per minute.
