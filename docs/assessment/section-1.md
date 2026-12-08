@@ -203,3 +203,50 @@ The worker pool limits concurrent database operations within a batch, preventing
 - Structured logs are collected centrally for administrator review.
 
 Full assessment balance management, payment reversals, foreign exchange conversion and financial reconciliation are outside the scope of this question and will be addressed in the take-home POC.
+
+### Backend Question 3: Payment Notification API
+
+**Technology:** Go, Gin, PostgreSQL, HMAC-SHA256 and OpenAPI 3.0.
+
+**Source code:**
+
+- `backend/assessment/paymentapi/handler.go`
+- `backend/assessment/paymentapi/signature.go`
+- `backend/assessment/paymentapi/signature_test.go`
+- `backend/assessment/concurrency/payments.go`
+- `docs/openapi.yaml`
+
+The REST API exposes two endpoints for individual payment notifications and bulk JSON payment uploads.
+
+Incoming requests are authenticated using HMAC-SHA256. Each provider has a separate shared secret. The signature is calculated using the request timestamp and raw request body and verified using constant-time comparison.
+
+Requests outside a five-minute timestamp tolerance are rejected to reduce replay attacks.
+
+Each payment's external reference acts as its idempotency key. A PostgreSQL unique constraint and atomic insertion prevent duplicate processing, including concurrent requests.
+
+The API reuses the concurrent payment processing service from Question 2. Successful transactions are stored in the payment table, while rejected transactions are stored separately with their rejection reasons.
+
+The response contains the number of records received, accepted, rejected and failed, together with individual processing results.
+
+Infrastructure failures return HTTP 503, allowing the caller to retry using the original payment references without creating duplicate successful transactions.
+
+**Assumptions:**
+
+- External payment references are globally unique.
+- Payment providers securely exchange shared secrets with IRCUB.
+- All production communication occurs over HTTPS.
+- Bulk requests contain a maximum of 1,000 records.
+- The bulk uploader is a trusted integration client.
+- The payment processor and database enforce financial transaction uniqueness.
+
+**Security considerations:**
+
+- HMAC signature verification.
+- Constant-time signature comparison.
+- Timestamp-based replay protection.
+- Database-level idempotency.
+- Request body size limits.
+- Environment-based secret management.
+- Parameterized SQL queries.
+
+The OpenAPI specification documents both endpoints, authentication headers, request schemas and response structures.

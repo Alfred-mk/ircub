@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Alfred-mk/ircub/backend/assessment/concurrency"
+	"github.com/Alfred-mk/ircub/backend/assessment/paymentapi"
 	"github.com/Alfred-mk/ircub/backend/internal/billing"
 	"github.com/Alfred-mk/ircub/backend/internal/config"
 	"github.com/Alfred-mk/ircub/backend/internal/database"
@@ -124,6 +126,26 @@ func run(logger *slog.Logger) error {
 	)
 
 	billingHandler.RegisterRoutes(api)
+
+	paymentHandler := &paymentapi.Handler{
+		Processor: &concurrency.Processor{
+			DB:     db,
+			Logger: logger,
+		},
+		Secrets: map[string]string{
+			"BANK": os.Getenv(
+				"BANK_WEBHOOK_SECRET",
+			),
+			"MOBILE_MONEY": os.Getenv(
+				"MOBILE_MONEY_WEBHOOK_SECRET",
+			),
+			"BULK": os.Getenv(
+				"BULK_UPLOAD_SECRET",
+			),
+		},
+	}
+
+	paymentHandler.Register(api)
 
 	api.GET("/status", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{

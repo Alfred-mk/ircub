@@ -14,13 +14,13 @@ import (
 )
 
 type Payment struct {
-	PayerID      string
-	AssessmentID string
-	RevenueCode  string
-	Amount       decimal.Decimal
-	Currency     string
-	Channel      string
-	ExternalRef  string
+	PayerID      string          `json:"payer_id"`
+	AssessmentID string          `json:"assessment_id"`
+	RevenueCode  string          `json:"revenue_code"`
+	Amount       decimal.Decimal `json:"amount"`
+	Currency     string          `json:"currency"`
+	Channel      string          `json:"channel"`
+	ExternalRef  string          `json:"external_ref"`
 }
 
 type Result struct {
@@ -40,6 +40,35 @@ func (p *Processor) Process(
 ) Result {
 
 	reject := func(reason string) Result {
+
+		_, err := p.DB.Exec(ctx, `
+		INSERT INTO payment_rejection (
+			external_ref,
+			provider,
+			rejection_code,
+			rejection_reason
+		)
+		VALUES ($1, $2, $3, $4)
+	`,
+			payment.ExternalRef,
+			payment.Channel,
+			"VALIDATION_FAILED",
+			reason,
+		)
+
+		if err != nil {
+			p.Logger.Error(
+				"failed to persist rejection",
+				"error", err,
+			)
+
+			return Result{
+				ExternalRef: payment.ExternalRef,
+				Status:      "FAILED",
+				Reason:      "Could not persist rejection",
+			}
+		}
+
 		p.Logger.Warn(
 			"payment rejected",
 			"external_ref", payment.ExternalRef,
