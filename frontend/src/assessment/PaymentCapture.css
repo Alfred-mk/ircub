@@ -1,0 +1,333 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #172033;
+  background: #f4f6fa;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.capture-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.capture-header span {
+  color: #52627a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.capture-header h1 {
+  margin: 10px 0;
+  font-size: 32px;
+  color: #1c315b;
+}
+
+.capture-header p {
+  color: #64748b;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.stepper div {
+  border-top: 4px solid #dce2eb;
+  padding-top: 12px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.stepper .active {
+  border-color: #1c315b;
+  color: #1c315b;
+  font-weight: 600;
+}
+
+.capture-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.capture-panel h2 {
+  margin-top: 0;
+  font-size: 22px;
+}
+
+label {
+  display: block;
+  margin: 14px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  min-height: 48px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+input,
+select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #172033;
+}
+
+label input,
+label select {
+  margin-top: 8px;
+}
+
+button {
+  border: 0;
+  padding: 12px 20px;
+  background: #1c315b;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #7aa7ef;
+  outline-offset: 2px;
+}
+
+.search-row,
+.action-row {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.primary-button {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.secondary-button {
+  background: white;
+  border: 1px solid #cbd5e1;
+  color: #1c315b;
+}
+
+.payer-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin: 12px 0;
+  background: white;
+  color: #172033;
+  border: 1px solid #dce2eb;
+  text-align: left;
+}
+
+.payer-option.selected {
+  border: 2px solid #1c315b;
+  background: #f0f4fb;
+}
+
+.payer-option span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.payer-summary,
+.payment-total {
+  padding: 20px;
+  border-radius: 10px;
+  background: #f4f6fa;
+  margin: 20px 0;
+}
+
+fieldset {
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  margin: 20px 0;
+  padding: 20px;
+}
+
+legend {
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+.payment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.reference-field {
+  grid-column: 1 / -1;
+}
+
+.payment-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.payment-total strong {
+  font-size: 24px;
+}
+
+.action-row {
+  justify-content: space-between;
+}
+
+.error-box {
+  padding: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.summary-grid div {
+  background: #f4f6fa;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.summary-grid strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+}
+
+.result-row {
+  padding: 14px;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+.result-row span {
+  margin-left: 12px;
+  font-size: 13px;
+}
+
+.result-row.accepted span {
+  color: #15803d;
+}
+
+.result-row.rejected span,
+.result-row.failed span {
+  color: #b91c1c;
+}
+
+.receipt {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.receipt table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+.receipt th,
+.receipt td {
+  padding: 12px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+@media (max-width: 600px) {
+  .capture-container {
+    padding: 16px;
+  }
+
+  .capture-panel {
+    padding: 16px;
+  }
+
+  .payment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .payment-total strong {
+    font-size: 18px;
+  }
+
+  .stepper div {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt,
+  #receipt * {
+    visibility: visible;
+  }
+
+  #receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    color: black;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

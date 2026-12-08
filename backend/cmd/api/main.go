@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Alfred-mk/ircub/backend/assessment/capture"
 	"github.com/Alfred-mk/ircub/backend/assessment/concurrency"
 	"github.com/Alfred-mk/ircub/backend/assessment/paymentapi"
 	"github.com/Alfred-mk/ircub/backend/internal/billing"
@@ -146,6 +147,16 @@ func run(logger *slog.Logger) error {
 	}
 
 	paymentHandler.Register(api)
+
+	captureHandler := &capture.Handler{
+		DB: db,
+		Processor: &concurrency.Processor{
+			DB:     db,
+			Logger: logger,
+		},
+	}
+
+	captureHandler.Register(api)
 
 	api.GET("/status", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{

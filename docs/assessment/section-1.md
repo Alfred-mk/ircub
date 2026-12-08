@@ -349,3 +349,70 @@ The supplied unit test uses a simulated Redis server and a mock report repositor
 - Report authorization is enforced before cache access.
 - PostgreSQL remains the system of record.
 - Cache version keys are retained while associated cached entries may exist.
+
+### Frontend Question 1: Multi-Step Payment Capture Form
+
+**Technology:** React, TypeScript, Vite, CSS, Go, Gin and PostgreSQL.
+
+**Source code:**
+
+- `frontend/src/assessment/PaymentCapture.tsx`
+- `frontend/src/assessment/PaymentCapture.css`
+- `frontend/src/assessment/paymentApi.ts`
+- `frontend/src/assessment/types.ts`
+- `backend/assessment/capture/handler.go`
+
+**Implementation approach**
+
+The solution implements a responsive three-step payment capture wizard for revenue officers.
+
+**Step 1 — Payer and revenue selection**
+
+The officer searches for a payer using a Taxpayer Identification Number, phone number or water account number. The backend retrieves matching payer records and their outstanding assessments. The officer selects the relevant revenue type and assessment.
+
+**Step 2 — Payment capture**
+
+The officer enters one or more payment lines, each containing an amount, payment channel and external reference. Additional payment lines can be dynamically added or removed.
+
+The interface calculates the total payment amount using integer-based monetary arithmetic to avoid floating-point precision errors.
+
+Client-side validation checks required fields, positive amounts, decimal precision, payment channels, duplicate references and the displayed outstanding balance.
+
+**Step 3 — Confirmation and receipt**
+
+The frontend submits the payment records to the backend, which reuses the concurrent payment processing logic from Backend Question 2.
+
+The confirmation page displays the number of records received, accepted, rejected and failed, including individual rejection reasons.
+
+A printable receipt contains only successfully accepted payment records and their total amount. Failed or rejected records are excluded.
+
+**Server-side validation**
+
+The backend is responsible for authoritative validation of payer existence, revenue type validity, assessment ownership, monetary values and payment reference uniqueness.
+
+Database constraints prevent duplicate processing even when requests are submitted concurrently.
+
+Production settlement must also enforce outstanding balance checks inside the payment transaction.
+
+**Responsive design**
+
+The interface uses responsive CSS Grid and Flexbox layouts, minimum 48-pixel interactive controls, accessible form labels, visible focus indicators and a simplified three-step navigation structure.
+
+The payment fields appear in two columns on larger screens and stack vertically on smaller devices.
+
+Print-specific CSS removes navigation and administrative controls when printing the receipt.
+
+**Security considerations**
+
+Officer payment capture uses a separate API from external payment provider callbacks. HMAC signing secrets are never exposed to the browser.
+
+The written solution is intended for local demonstration. Production deployment requires officer authentication, role-based authorization and audit logging.
+
+**Assumptions**
+
+- Payments are allocated against existing assessments.
+- All payment lines within a submission use the assessment currency.
+- External payment references are globally unique.
+- Partial batch success is permitted.
+- The printable receipt demonstrates the required confirmation workflow.
+- Official receipt identifiers, persistent receipt retrieval and authorization will be implemented during the take-home POC.
