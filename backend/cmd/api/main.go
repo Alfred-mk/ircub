@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Alfred-mk/ircub/backend/internal/billing"
 	"github.com/Alfred-mk/ircub/backend/internal/config"
 	"github.com/Alfred-mk/ircub/backend/internal/database"
 	"github.com/gin-gonic/gin"
@@ -111,6 +112,18 @@ func run(logger *slog.Logger) error {
 	})
 
 	api := router.Group("/api/v1")
+
+	// Initialize billing module.
+	tariffRepository := billing.NewPostgresTariffRepository(db)
+
+	billingService := billing.NewService(tariffRepository)
+
+	billingHandler := billing.NewHandler(
+		billingService,
+		logger,
+	)
+
+	billingHandler.RegisterRoutes(api)
 
 	api.GET("/status", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
