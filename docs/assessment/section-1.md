@@ -295,3 +295,57 @@ Automated tests cover balanced journals, unbalanced journal rejection, successfu
 - Daily collections are finalized before journal generation.
 - The written solution demonstrates the core integration logic.
 - Automated scheduling, immutable journal snapshots, transaction-level posting mappings, concurrent batch coordination and reconciliation dashboards will be implemented during the take-home POC.
+
+### Backend Question 5: System Performance
+
+**Technology:** Go, Redis, PostgreSQL, pgx and go-redis/v9.
+
+**Source code:**
+
+- `backend/assessment/cache/models.go`
+- `backend/assessment/cache/repository.go`
+- `backend/assessment/cache/service.go`
+- `backend/assessment/cache/service_test.go`
+
+**Caching strategy**
+
+The solution implements the Cache-Aside pattern using Redis to cache frequently accessed revenue summary reports.
+
+When a report is requested, the service first checks Redis using a cache key derived from the reporting period, currency and cache version. If the report exists, it is returned directly. Otherwise, the service queries PostgreSQL, serializes the result and stores it in Redis with a five-minute TTL.
+
+Redis was selected instead of an application-local cache because it provides a shared caching layer across multiple backend instances.
+
+**Cache invalidation**
+
+After a successful payment transaction is committed to PostgreSQL, the service atomically increments the cache version associated with the affected reporting period and currency.
+
+Subsequent report requests use the new cache version, causing a cache miss and retrieval of updated financial data. Previous cache entries expire automatically through their TTL.
+
+Versioned cache keys prevent an older, concurrently executing report query from repopulating the currently active cache entry after successful invalidation.
+
+Rejected and duplicate payments do not invalidate the cache because they do not change successful collection totals.
+
+**Trade-offs**
+
+The caching strategy reduces database load and report response times but introduces additional infrastructure, memory consumption and eventual consistency considerations.
+
+Redis failures do not prevent report generation because PostgreSQL remains the authoritative data source.
+
+A five-minute TTL limits the lifetime of stale cache entries when invalidation fails. However, strict consistency is not guaranteed because database commits and Redis invalidation are separate operations.
+
+For production deployment, I would introduce transactional outbox-based invalidation, cache stampede protection, monitoring of cache hit rates and pre-aggregated reporting tables for high-volume dashboards.
+
+Official financial reconciliation and transaction authorization would continue to use authoritative database records.
+
+**Testing**
+
+The supplied unit test uses a simulated Redis server and a mock report repository to verify cache misses, cache hits, payment-triggered invalidation and TTL expiration.
+
+**Assumptions**
+
+- Monthly revenue summaries are used as a representative report.
+- Reporting periods use UTC.
+- Cached reports have a configurable TTL, defaulting to five minutes.
+- Report authorization is enforced before cache access.
+- PostgreSQL remains the system of record.
+- Cache version keys are retained while associated cached entries may exist.
