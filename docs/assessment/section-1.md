@@ -168,3 +168,38 @@ The integration tests use an isolated test database.
 The service processes trusted payment inputs. Authentication, provider-specific HMAC verification, HTTP bulk payment ingestion and external exchange rate integration will be introduced in subsequent modules.
 
 The initial concurrency limits are development defaults. Production capacity will be evaluated through load testing against the assessment's target of 5,000 payments per minute.
+
+
+### Backend Question 2: Data Validation & Concurrency
+
+**Technology:** Go, PostgreSQL, pgx, shopspring/decimal.
+
+**Source code:** `backend/assessment/concurrency/payments.go`
+
+The solution uses a bounded worker pool implemented with Go goroutines, buffered channels and sync.WaitGroup to process payment records concurrently.
+
+Each payment is validated to ensure that:
+
+- The amount is greater than zero.
+- The payer exists.
+- The revenue code exists and is active.
+- The assessment belongs to the specified payer and revenue type.
+- The external payment reference is unique.
+
+Duplicate processing is prevented using a PostgreSQL unique constraint on external_ref and an atomic INSERT ... ON CONFLICT DO NOTHING statement.
+
+Unlike application-level duplicate checks, database-enforced uniqueness remains effective across concurrent workers, multiple application instances and application restarts.
+
+Invalid records are logged using structured logging, including the external reference and reason for rejection. Infrastructure failures are distinguished from business validation failures to support safe retries.
+
+The worker pool limits concurrent database operations within a batch, preventing unrestricted goroutine creation. Results retain their original input ordering, and context cancellation is supported.
+
+**Assumptions:**
+
+- External payment references are globally unique.
+- Payments reference existing assessments.
+- Monetary values use exact decimal arithmetic.
+- The database is the authoritative source of transaction state.
+- Structured logs are collected centrally for administrator review.
+
+Full assessment balance management, payment reversals, foreign exchange conversion and financial reconciliation are outside the scope of this question and will be addressed in the take-home POC.
