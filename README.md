@@ -160,11 +160,10 @@ The following tools are required:
 Clone this repository using the GitHub clone URL.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Alfred-mk/ircub.git
 cd ircub
 ```
 
-If the repository is private, the assessor must have been granted access.
 
 ### Step 2 — Configure the Environment
 
@@ -684,15 +683,13 @@ Database records are retained in Docker volumes unless those volumes are explici
 
 ## 18. AI Assistance Declaration
 
-AI-assisted tools, including ChatGPT, were used during this assessment to support solution design, code generation, debugging, documentation, test preparation and evaluation of implementation alternatives.
-
-The candidate is responsible for reviewing, validating and explaining the submitted technical solutions, including their assumptions, limitations and architectural decisions.
+AI-assisted tools, including ChatGPT and DeepSeek, were used during this assessment to support solution design, code generation, debugging, documentation, test preparation and evaluation of implementation alternatives.
 
 ## 19. Author
 
 **Alfred Kamanda**
 
-Software Engineer
+Senior Fullstack Software Engineer
 
 [LinkedIn](https://www.linkedin.com/in/alfred-mk/)
 
