@@ -1,0 +1,14 @@
+BEGIN;
+
+DROP TABLE IF EXISTS tariff_tier;
+DROP TABLE IF EXISTS tariff_plan;
+DROP TABLE IF EXISTS payment_rejection;
+DROP TABLE IF EXISTS penalty_history;
+DROP TABLE IF EXISTS meter_reading;
+DROP TABLE IF EXISTS payment;
+DROP TABLE IF EXISTS assessment;
+DROP TABLE IF EXISTS water_account;
+DROP TABLE IF EXISTS revenue_type;
+DROP TABLE IF EXISTS payer;
+
+COMMIT;

@@ -49,3 +49,35 @@ db-shell:
 
 redis-shell:
 	docker compose exec redis redis-cli
+
+include .env
+
+DATABASE_URL := postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSL_MODE)
+
+MIGRATIONS_PATH := backend/migrations
+
+.PHONY: migrate-up migrate-down migrate-version migrate-create db-seed
+
+migrate-up:
+	migrate -path $(MIGRATIONS_PATH) -database "$(DATABASE_URL)" up
+
+migrate-down:
+	migrate -path $(MIGRATIONS_PATH) -database "$(DATABASE_URL)" down 1
+
+migrate-version:
+	migrate -path $(MIGRATIONS_PATH) -database "$(DATABASE_URL)" version
+
+migrate-create:
+	migrate create -ext sql -dir $(MIGRATIONS_PATH) -seq $(name)
+
+db-seed:
+	docker compose exec -T postgres psql \
+		-U $(DB_USER) \
+		-d $(DB_NAME) \
+		-v ON_ERROR_STOP=1 \
+		< backend/seeds/development.sql
+
+.PHONY: test-reports
+
+test-reports:
+	./scripts/test-reports.sh
