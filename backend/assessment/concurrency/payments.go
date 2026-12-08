@@ -182,29 +182,35 @@ func (p *Processor) Process(
 
 	// Insert atomically. PostgreSQL prevents duplicates.
 	tag, err := tx.Exec(ctx, `
-		INSERT INTO payment (
-			payer_id,
-			assessment_id,
-			revenue_code,
-			amount,
-			currency,
-			channel,
-			external_ref,
-			paid_at,
-			fmis_status
-		)
-		VALUES (
-			$1, $2, $3, $4::NUMERIC,
-			$5, $6, $7, NOW(), 'PENDING'
-		)
-		ON CONFLICT (external_ref) DO NOTHING
-	`,
+    INSERT INTO payment (
+        payer_id,
+        assessment_id,
+        revenue_code,
+        amount,
+        currency,
+        channel,
+        provider,
+        external_ref,
+        exchange_rate,
+        base_currency,
+        status,
+        paid_at,
+        fmis_status
+    )
+    VALUES (
+        $1, $2, $3, $4, $5, $6,
+        $7, $8, 1, $5, 'SUCCESS',
+        NOW(), 'PENDING'
+    )
+    ON CONFLICT (external_ref) DO NOTHING
+`,
 		payment.PayerID,
 		payment.AssessmentID,
 		payment.RevenueCode,
 		payment.Amount.String(),
 		payment.Currency,
 		payment.Channel,
+		"MANUAL_CAPTURE",
 		payment.ExternalRef,
 	)
 
