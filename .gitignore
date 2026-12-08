@@ -1,0 +1,29 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Go
+bin/
+*.test
+*.out
+coverage.out
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Certificates
+*.pem
+*.key
